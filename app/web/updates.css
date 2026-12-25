@@ -1,0 +1,17 @@
+#check-updates{white-space:nowrap;color:var(--muted);font-size:var(--font-sm);padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:transparent}
+#check-updates:hover,#check-updates.available{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+#updates-dialog{width:min(460px,calc(100vw - 24px))}
+.updates-body{padding:var(--space-5) var(--space-6);font-size:var(--font-base);line-height:1.65}
+.updates-summary{background:var(--bg);border:1px solid var(--line);padding:var(--space-4);border-radius:var(--radius-md);overflow-wrap:anywhere;margin-bottom:var(--space-4)}
+.updates-summary strong{font-size:var(--font-md);color:var(--green)}
+.updates-summary strong.warn,#updates-dialog a{color:var(--gold)}
+#updates-notes{white-space:pre-line;max-height:28vh;overflow:auto;margin-top:var(--space-2)}
+.updates-body label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#auto-update-check{accent-color:var(--gold);margin:0;width:16px;height:16px}
+.updates-body p{color:var(--muted);margin:6px 0 0;font-size:var(--font-sm)}
+#upgrade-notice{color:var(--gold);margin-bottom:var(--space-4)}
+#updates-dialog a{margin-right:auto;font-size:var(--font-sm);text-decoration:none}
+#updates-dialog a:hover{text-decoration:underline}
+#updates-dialog .dialog-footer{display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap}
+#updates-dialog button:disabled{opacity:.55;cursor:wait}
+@media(max-width:540px){.topbar-right .demo-badge{display:none}#updates-dialog .dialog-footer,.updates-body{padding:14px}#updates-dialog .dialog-footer button{padding:8px;font-size:13px}}

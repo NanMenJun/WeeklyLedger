@@ -1,9 +1,12 @@
 'use strict';
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
-const base=path.resolve(__dirname,'..'),{version,versions,files:plan}=require('./plan.json');
+const online=process.argv[2]==='--online',id=process.argv[3];
+const job=path.dirname(__dirname);
+if(online&&(!/^[a-f0-9]{32}$/.test(id)||path.basename(job)!=='update-'+id||path.basename(path.dirname(job))!=='data'))throw Error('升级目录无效');
+const base=path.resolve(__dirname,online?'../../..':'..'),{version,versions,files:plan}=require('./plan.json');
 const digest=buf=>crypto.createHash('sha256').update(buf).digest('hex').toUpperCase();
 const hash=p=>fs.existsSync(p)?digest(fs.readFileSync(p)):null;
-const url='http://127.0.0.1:4174';
+const url='http://127.0.0.1:'+(Number(process.env.WEEKLY_LEDGER_PORT)||4174);
 const backup=path.join(base,'data','upgrade-backups',String(Date.now()));
 function ensure(file){fs.mkdirSync(path.dirname(file),{recursive:true});return file}
 async function health(){
@@ -25,6 +28,11 @@ async function stop(){
   if(!await health())return;
  }
  throw Error('本地服务尚未停止，请稍后重新运行更新。');
+}
+async function boot(){
+ execFileSync(process.execPath,[path.join(base,'launcher.cjs'),'--no-open'],{cwd:base,stdio:'inherit',windowsHide:true});
+ const ready=await health();
+ if(ready?.version!=='__VERSION__')throw Error('请重新双击启动.cmd 并检查版本。');
 }
 async function update(){
  const test=process.argv.includes('--check-install');
@@ -60,17 +68,20 @@ async function update(){
    fs.copyFileSync(f.src,ensure(tmp));fs.renameSync(tmp,f.to);f.written=true;
    if(hash(f.to)!==f.sha256)throw Error('写入校验失败 '+f.path);
   }
+  if(!test)await boot();
  }catch(e){
+  if(!test)await stop();
   for(const f of changed.filter(f=>f.written)){
    if(f.old)fs.copyFileSync(path.join(backup,f.path),f.to);
    else if(hash(f.to)===f.sha256)fs.unlinkSync(f.to);
   }
+  if(!test)execFileSync(process.execPath,[path.join(base,'launcher.cjs'),'--no-open'],{cwd:base,stdio:'inherit',windowsHide:true});
   throw e;
  }
  console.log('v__VERSION__ 程序更新完成，变更 '+changed.length+' 个文件。角色数据和设置保持原位。');
  if(test)return;
  const addonFiles=plan.filter(f=>f.path.startsWith('addon/'));
- if(addonFiles.some(f=>f.previous.some(old=>old!==f.sha256))){
+ if(addonFiles.some(f=>f.old!==f.sha256)){
   const config=path.join(base,'data','config.json');
   const roots=fs.existsSync(config)?JSON.parse(fs.readFileSync(config,'utf8')).roots:[];
   const {installAddon}=require(path.join(base,'server.cjs'));
@@ -93,9 +104,18 @@ async function update(){
   if(count)console.log('已更新 '+count+' 个现有采集插件。请重启游戏，登录角色等待 10 秒后 /reload。');
   else if(!existing)console.log('请在「账号与数据」点击「安装/更新采集插件」。');
  }
- execFileSync(process.execPath,[path.join(base,'launcher.cjs'),'--no-open'],{cwd:base,stdio:'inherit',windowsHide:true});
- const ready=await health();
- if(ready?.version!=='__VERSION__')throw Error('请重新双击启动.cmd 并检查版本。');
  console.log('请刷新原网页或双击启动.cmd。');
 }
-update().catch(e=>{console.error('升级未完全成功：'+e.message);process.exitCode=1});
+function report(state,message){
+ if(!online)return;
+ const tmp=path.join(job,'result.tmp');
+ fs.writeFileSync(tmp,JSON.stringify({state,message,version}));
+ fs.renameSync(tmp,path.join(job,'result.json'));
+}
+update().then(()=>{
+ if(process.exitCode)report('warning','看板已升级，采集插件更新失败。请刷新页面，在「账号与数据」里重试安装插件。');
+ else report('success','已升级至 v'+version);
+},e=>{
+ console.error('升级未完全成功：'+e.message);process.exitCode=1;
+ report('error','升级未完成。请刷新并核对版本，查看 data/update-'+id+'/update.log。');
+});

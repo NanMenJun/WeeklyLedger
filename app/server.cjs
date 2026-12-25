@@ -30,6 +30,8 @@ async function createApp({dataDir=path.join(__dirname,'data'),webRoot=null,autoD
  const engine=new SyncEngine({dataDir});await engine.init();if(autoDiscover&&!engine.config.roots.length){const roots=await discoverRoots();if(roots.length)await engine.setRoots(roots);}
  await engine.scan();
  let preferences={};try{preferences=JSON.parse(await fs.readFile(path.join(dataDir,'preferences.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw new Error('本地设置文件损坏，请先备份后恢复：'+error.message);}
+ const identity={app:'WeeklyLedger',version:'0.2.5'};
+ const updater=require('./lib/updates.cjs').createUpdater({base:__dirname,dataDir,current:identity.version});
  const token=crypto.randomBytes(32).toString('hex');let interval;let address;let preferenceWrites=Promise.resolve();
  function mutate(operation){const job=preferenceWrites.then(operation);preferenceWrites=job.catch(()=>{});return job;}
  function send(response,status,data,type='application/json; charset=utf-8'){
@@ -51,6 +53,12 @@ async function createApp({dataDir=path.join(__dirname,'data'),webRoot=null,autoD
    if(request.method==='POST'){
     if(request.headers['x-weekly-csrf']!==token)return send(response,403,{error:'本地会话已失效，请刷新页面'});
     const payload=await body(request);
+    if(url.pathname==='/api/update/check')return send(response,200,await updater.check());
+    if(url.pathname==='/api/update/install'){
+     if(path.resolve(dataDir)!==path.join(__dirname,'data')||address.port!==(Number(process.env.WEEKLY_LEDGER_PORT)||4174))throw Error('请从启动.cmd 启动正式版再升级。');
+     await preferenceWrites;
+     return send(response,202,await updater.install(payload.version));
+    }
     if(url.pathname==='/api/preferences'){
      if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('设置结构无效');
      await mutate(async()=>{await atomicJson(path.join(dataDir,'preferences.json'),payload);preferences=payload;});return send(response,200,{ok:true});
@@ -85,7 +93,8 @@ async function createApp({dataDir=path.join(__dirname,'data'),webRoot=null,autoD
    if(url.pathname==='/api/state'){
     const week=url.searchParams.get('week');if(week!==null&&!/^\d{9,12}$/.test(week))throw new Error('周次无效');return send(response,200,state(week?Number(week):null));
    }
-   if(url.pathname==='/api/health')return send(response,200,{app:'WeeklyLedger',version:'0.2.4',instance:crypto.createHash('sha256').update(path.resolve(__dirname)).digest('hex')});
+   if(url.pathname==='/api/update/status')return send(response,200,updater.status(url.searchParams.get('id')));
+   if(url.pathname==='/api/health')return send(response,200,{...identity,instance:crypto.createHash('sha256').update(path.resolve(__dirname)).digest('hex')});
    if(url.pathname==='/api/backup'){
     const cache=JSON.parse(await fs.readFile(path.join(dataDir,'cache.json'),'utf8'));
     response.setHeader('Content-Disposition','attachment; filename="weekly-ledger-backup.json"');return send(response,200,{schemaVersion:1,createdAt:Date.now(),preferences,config:engine.config,cache});
@@ -94,7 +103,7 @@ async function createApp({dataDir=path.join(__dirname,'data'),webRoot=null,autoD
     const json=value=>JSON.stringify(value).replace(/</g,'\\u003c');
     return send(response,200,'window.WeeklyDemo='+json(state())+';window.WeeklyPreferences='+json(preferences)+';window.WeeklyRuntime='+json({csrf:token})+';','text/javascript; charset=utf-8');
    }
-   const names=new Set(['index.html','styles.css','app.js','custom-goals.js','custom-goals-ui.js','visibility.js','vault-metrics.js','tracking-prompts.js','live-client.js','ui-data.js','character-order.js','gear.css','season.js','gear-model.js','gear-art.js','gear-icons.js','gear.js','wish-model.js','wish-ui.js','wishes.css']);
+   const names=new Set(['index.html','updates.js','updates.css','styles.css','app.js','custom-goals.js','custom-goals-ui.js','visibility.js','vault-metrics.js','tracking-prompts.js','live-client.js','ui-data.js','character-order.js','gear.css','season.js','gear-model.js','gear-art.js','gear-icons.js','gear.js','wish-model.js','wish-ui.js','wishes.css']);
    const name=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!names.has(name))return send(response,404,{error:'文件不存在'});
    const extension=path.extname(name);const type=extension==='.html'?'text/html; charset=utf-8':extension==='.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8';
    return send(response,200,await fs.readFile(path.join(webRoot,name)),type);
