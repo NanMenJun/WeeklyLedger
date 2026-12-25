@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>周常手册 · 多账号进度</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="gear.css">
+  <link rel="stylesheet" href="wishes.css">
+  <script src="demo-data.js" defer></script>
+  <script src="visibility.js" defer></script>
+  <script src="custom-goals.js" defer></script>
+  <script src="custom-goals-ui.js" defer></script>
+  <script src="vault-metrics.js" defer></script>
+  <script src="tracking-prompts.js" defer></script>
+  <script src="live-client.js" defer></script>
+  <script src="ui-data.js" defer></script>
+  <script src="character-order.js" defer></script>
+  <script src="season.js" defer></script>
+  <script src="gear-model.js" defer></script>
+  <script src="gear-icons.js" defer></script>
+  <script src="gear-art.js" defer></script>
+  <script src="wish-model.js" defer></script>
+  <script src="wish-ui.js" defer></script>
+  <script src="gear.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-account" viewBox="0 0 24 24"><path d="M4 20v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/><circle cx="12" cy="6" r="3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3-1 3-3 1-2 3 2 2-1 3 3 3 3-1 2 3 3-1 1-3 3-1 2-3-2-2 1-3-3-3-3 1-2-3Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6Z"/><path d="m8 11 3 3 5-5"/></symbol>
+  <symbol id="i-swords" viewBox="0 0 24 24"><path d="m3 3 4 1 11 11-3 3L4 7ZM14 17l5-5M16 20l4-4M4 20l4-4M3 16l5 5M14 8l3-4 4-1-1 4-4 3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-4-4 3-3m-6 0 3-3"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 20 8-16 5 9 3-5 5 12ZM7 10l3 2 3-2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18m-4-8h4"/><circle cx="14" cy="12" r="4"/><path d="M14 8v2m0 4v2m-4-4h2m4 0h2"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C7 2 1 8 5 16c7 8 15 0 15-13ZM4 21 16 8"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5a12 12 0 0 1 12 7 19 19 0 0 1-4 5M6 6a20 20 0 0 0-4 6s4 7 10 7a12 12 0 0 0 5-1M9 9a4 4 0 0 0 6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-wish" viewBox="0 0 24 24"><path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z"/></symbol></defs></svg>
+<a class="skip-link" href="#main">跳到角色进度</a>
+<aside class="sidebar">
+  <a class="brand" href="./index.html" aria-label="周常手册首页"><span class="brand-mark"><svg><use href="#i-vault"/></svg></span><span>周常手册<small>每个角色，心中有数</small></span></a>
+  <div class="workspace-label">我的工作台</div>
+  <nav class="main-nav" aria-label="主导航">
+    <button class="nav-button active" id="overview-nav"><svg><use href="#i-grid"/></svg>周常总览<span class="nav-dot"></span></button>
+    <button class="nav-button" id="gear-nav"><svg><use href="#i-shield"/></svg>装备检索</button>
+    <button class="nav-button" id="wish-nav"><svg><use href="#i-wish"/></svg>装备心愿单<span id="wish-count"></span></button>
+    <button class="nav-button" id="history-nav"><svg><use href="#i-clock"/></svg>历史周进度</button>
+    <button class="nav-button" id="accounts-nav"><svg><use href="#i-account"/></svg>账号与数据</button>
+  </nav>
+  <div class="sidebar-section"><span>子战网 <span class="small-count" id="visible-account-count">0</span></span><button id="manage-accounts" aria-label="管理子战网">管理</button></div>
+  <nav id="account-nav" class="account-nav" aria-label="账号筛选"></nav>
+  <button class="manage-sidebar" id="sidebar-visibility-button"><svg><use href="#i-eye-off"/></svg>管理显示范围<span id="hidden-count"></span></button>
+  <div class="sidebar-note"><svg><use href="#i-leaf"/></svg><strong>专注本周，适可而止</strong><p>按自己的目标玩。<br>不必让每个号都填满进度。</p></div>
+  <div class="sidebar-bottom"><span class="local-dot"></span>纯本地 · 数据不上传<button id="help-button" aria-label="查看使用说明"><svg><use href="#i-info"/></svg></button></div>
+</aside>
+<div class="page">
+  <header class="topbar"><div class="breadcrumb">我的工作台<svg><use href="#i-arrow"/></svg><span id="breadcrumb-current">周常总览</span></div><div class="topbar-right"><span class="demo-badge">界面预览 · 演示数据</span><button class="icon-button" id="settings-button" aria-label="打开设置"><svg><use href="#i-settings"/></svg></button></div></header>
+  <main id="main">
+    <section class="page-heading"><div><div class="heading-context"><span class="realm-tag">国服正式服</span><span>跨子战网周常看板</span></div><h1 id="page-title">这一周，进度如何？</h1><p>把所有角色放在一起，看清还差哪一步。</p></div><div class="week-picker"><svg><use href="#i-clock"/></svg><label class="sr-only" for="week-select">选择周次</label><select id="week-select"><option value="current">本周 · 12.10 — 12.16</option><option value="previous">上周 · 12.03 — 12.09</option></select><span>演示周次</span></div></section>
+    <section class="weekly-brief" aria-label="本周概况"><div class="brief-title"><span class="brief-icon"><svg><use href="#i-vault"/></svg></span><div><strong>本周角色概况</strong><span id="brief-subtitle">按个人目标统计</span></div></div><div class="brief-stat"><strong id="stat-total">—</strong><span>追踪角色</span></div><div class="brief-stat success-stat"><strong id="stat-complete">—</strong><span>已达目标</span></div><div class="brief-stat gold-stat"><strong id="stat-progress">—</strong><span>仍需推进</span></div><div class="brief-stat"><strong id="stat-pending">—</strong><span>待同步</span></div></section>
+    <section class="live-source" id="live-source" hidden><div><strong>本地自动同步</strong><span id="live-metrics"></span></div><p id="live-error" role="status"></p><div id="tracking-offer-banner" hidden><span id="tracking-offer-summary"></span><button id="view-tracking-offers">查看并选择开启</button></div></section><section class="next-step" id="next-step" aria-label="下一步建议"></section>
+    <section class="roster" aria-labelledby="roster-title">
+      <div class="roster-heading"><div><h2 id="roster-title">角色进度</h2><span id="result-count"></span></div><div class="view-options"><button class="text-button" id="add-task-button"><svg><use href="#i-plus"/></svg>添加周目标</button><label class="compact-toggle"><input id="compact-toggle" type="checkbox">紧凑视图</label><button class="text-button" id="reload-button"><svg><use href="#i-refresh"/></svg>重载演示</button></div></div>
+      <div class="toolbar"><div class="status-tabs" role="group" aria-label="进度筛选"><button class="selected" data-status="all" aria-pressed="true">全部角色</button><button data-status="incomplete" aria-pressed="false">未达目标</button><button data-status="pending" aria-pressed="false">待同步</button><button data-status="complete" aria-pressed="false">已完成</button></div><div class="roster-controls">
+        <div class="order-tools"><label class="order-picker"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h11M4 11h7M4 17h4M17 9v11m-4-4 4 4 4-4"/></svg><select id="character-sort" aria-label="角色排序" title="在各子战网内排序">
+          <option value="default">默认顺序</option><option value="high">装等从高到低</option><option value="low">装等从低到高</option><option value="custom">自定义顺序</option>
+        </select></label><button id="edit-order" class="text-button" hidden>调整顺序</button></div>
+        <label class="search-box"><svg><use href="#i-search"/></svg><span class="sr-only">搜索角色、职业或服务器</span><input id="search" type="search" placeholder="搜索角色、职业、服务器" autocomplete="off"><kbd>/</kbd></label></div></div>
+      <div class="matrix-scroll-tools"><span id="inline-save-status" role="status" aria-live="polite">任务直接在表格中勾选或填写；点击任务名称设置参与角色。</span><button id="scroll-left" aria-label="向左查看进度">‹</button><span>左右移动</span><button id="scroll-right" aria-label="向右查看进度">›</button></div>
+      <div class="table-scroll" tabindex="0" aria-label="角色进度表，中间进度可左右滚动"><table><colgroup id="roster-columns"></colgroup><thead id="roster-head"></thead><tbody id="roster-body"></tbody><tfoot id="roster-footer"></tfoot></table></div>
+      <div class="empty-state" id="empty-state" hidden><svg><use href="#i-search"/></svg><h3 id="empty-title">没有符合条件的角色</h3><p id="empty-description">试试其他账号，或清除搜索与进度筛选。</p><button class="primary-button" id="clear-filters">清除全部筛选</button><button class="primary-button" id="empty-visibility-button" hidden>管理显示范围</button></div>
+      <div class="table-note"><div class="legend"><span><i class="legend-diamond filled"></i>已解锁档位</span><span><i class="legend-diamond"></i>未解锁档位</span><span><i class="legend-dot"></i>未取得本周数据</span></div><span>点名字看装备，点行尾箭头看周常</span></div>
+    </section>
+    <section class="bottom-notes"><div><svg><use href="#i-shield"/></svg><div><h3>三个子战网，一个视图</h3><p>账号分组独立保存，同服同名也不会混在一起。</p></div></div><div><svg><use href="#i-info"/></svg><div><h3>进度有来源，状态有区分</h3><p>正式版在切角色或 /reload 写盘后更新；未同步不等于零进度。</p></div></div></section>
+    <footer class="page-footer"><span>周常手册 <span class="version">界面模板 v0.4</span></span><span>角色、阈值、层数与周次均为演示，不代表当前赛季规则。</span></footer>
+  </main>
+  <main id="gear-book" hidden></main>
+  <main id="wishes" hidden></main>
+  <dialog id="order-dialog" class="settings-dialog" aria-labelledby="order-title" aria-describedby="order-help">
+    <div class="dialog-heading"><div><h2 id="order-title">自定义角色顺序</h2><p class="muted" id="order-help">同一子战网内可拖动角色，或用箭头上下移动。顺序跨周保留。</p></div><button class="icon-button" data-close="order-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div id="order-list"></div>
+    <div class="dialog-footer"><span id="order-feedback" role="status"></span><button class="text-button" data-close="order-dialog">取消</button><button class="primary-button" id="save-order">保存顺序</button></div>
+  </dialog>
+  <dialog id="gear-panel" aria-labelledby="gear-title"></dialog>
+</div>
+<dialog id="restore-dialog" class="settings-dialog" aria-labelledby="restore-title"><div class="dialog-heading"><h2 id="restore-title">恢复本地备份</h2><button class="icon-button" data-close="restore-dialog" aria-label="取消恢复"><svg><use href="#i-close"/></svg></button></div><div class="help-content"><p id="restore-summary"></p><p>将覆盖当前目录设置、角色缓存、手动目标和显示偏好。覆盖前会自动备份当前数据，不修改游戏文件。</p><p id="restore-error" role="status"></p></div><div class="dialog-footer"><button class="secondary-button" data-close="restore-dialog">取消</button><button class="primary-button" id="confirm-restore">确认恢复</button></div></dialog>
+<dialog id="tracking-offers-dialog" class="settings-dialog" aria-labelledby="tracking-offers-title"><div class="dialog-heading"><div><span class="eyebrow">默认关闭，由你决定</span><h2 id="tracking-offers-title">这些角色有新数据，开启追踪吗？</h2></div><button class="icon-button" data-close="tracking-offers-dialog" aria-label="关闭待开启角色"><svg><use href="#i-close"/></svg></button></div><p class="visibility-note">导入不会自动开启追踪。选择暂不开启后，同一份数据不重复提醒；下次进度变化再提示。</p><div id="tracking-offers-list" class="visibility-list"></div><div class="dialog-footer"><span>可以随时在左侧管理显示范围中调整。</span><button class="secondary-button" data-close="tracking-offers-dialog">稍后处理</button></div></dialog>
+<dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+<dialog id="visibility-dialog" class="settings-dialog visibility-dialog" aria-labelledby="visibility-title"><div class="dialog-heading"><div><span class="eyebrow">只维护你想玩的角色</span><h2 id="visibility-title">显示管理</h2></div><button class="icon-button" data-close="visibility-dialog" aria-label="关闭显示管理"><svg><use href="#i-close"/></svg></button></div><div class="visibility-note">隐藏后不出现在总览、搜索、统计和待办中，记录保留，可随时恢复。隐藏子战网不会改动其中角色的单独设置。</div><div class="management-tabs" role="group" aria-label="显示管理范围"><button data-manage-tab="characters" class="selected" aria-pressed="true">角色</button><button data-manage-tab="accounts" aria-pressed="false">子战网</button><span id="management-count"></span></div><label class="management-search"><svg><use href="#i-search"/></svg><span class="sr-only">搜索要管理的角色或子战网</span><input id="management-search" type="search" placeholder="搜索角色、服务器或账号" autocomplete="off"></label><div id="visibility-list" class="visibility-list"></div><div class="dialog-footer"><span role="status" aria-live="polite">开关即时生效，仅影响本地看板；不删除游戏数据。</span><button class="primary-button" data-close="visibility-dialog">完成</button></div></dialog>
+<dialog id="custom-goal-dialog" class="settings-dialog custom-goal-dialog" aria-labelledby="custom-goal-title">
+ <div class="dialog-heading"><div><span class="eyebrow">低保之外，按需追踪</span><h2 id="custom-goal-title">自定义周目标</h2></div><button class="icon-button" data-close="custom-goal-dialog" aria-label="关闭自定义周目标"><svg><use href="#i-close"/></svg></button></div>
+ <div class="custom-dialog-body"><p class="muted" id="custom-week"></p><div id="custom-existing"></div>
+ <form id="custom-create-form"><h3 id="custom-form-title">添加新目标</h3><label class="custom-form-label" for="custom-name">目标名称<input id="custom-name" maxlength="20" required placeholder="例如：狩猎、聚会、材料收集"></label>
+ <div class="custom-form-grid"><label class="custom-form-label" for="custom-type">记录方式<select id="custom-type" aria-label="记录方式"><option value="count">次数目标</option><option value="check">完成勾选</option></select></label><label class="custom-form-label" id="custom-target-field" for="custom-target">每周目标次数<input id="custom-target" type="number" min="1" max="999" step="1" value="1" required></label></div>
+ <fieldset class="custom-recipients-field"><legend>适用角色</legend><div id="custom-recipients"></div></fieldset><button class="primary-button" id="custom-create-button" type="submit">添加目标</button></form></div>
+ <div class="dialog-footer"><span id="custom-feedback" role="status" aria-live="polite">手动记录，仅保存到本机。</span><button class="text-button delete-task-button" id="delete-task-button" hidden>删除任务</button><button class="secondary-button" id="undo-delete-button" hidden>撤销删除</button><button class="secondary-button" data-close="custom-goal-dialog">完成</button></div>
+</dialog>
+<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><div><span class="eyebrow">本地工作台</span><h2 id="settings-title">账号与数据</h2></div><button class="icon-button" data-close="settings-dialog" aria-label="关闭账号与数据"><svg><use href="#i-close"/></svg></button></div><div class="preview-notice"><svg><use href="#i-info"/></svg><p>当前是界面模板，尚未连接游戏目录。以下账号全部为演示，不会读取你的战网或游戏文件。</p></div><section id="live-settings" class="live-settings" hidden><label for="game-roots">正式服游戏目录（每行一个）</label><textarea id="game-roots" rows="3" placeholder="选择到 World of Warcraft 或 _retail_ 目录"></textarea><div class="live-settings-actions"><button class="primary-button" id="save-game-roots">保存目录并扫描</button><button class="secondary-button" id="install-game-addon">安装/更新采集插件</button><button class="secondary-button" id="rescan-game">立即同步</button><button class="text-button" id="stop-local-service">停止本地服务</button></div><p id="live-settings-feedback" role="status"></p><a class="text-button" href="/api/backup" download="weekly-ledger-backup.json">导出本地备份</a><label class="restore-file-label" for="restore-file">从备份恢复<input id="restore-file" type="file" accept=".json,application/json"></label></section><div id="account-settings"></div><section class="setup-preview"><h3>正式版的同步方式</h3><ol><li>选择一个或多个本机游戏目录</li><li>安装采集插件，正常登录各角色</li><li>游戏写盘后，看板自动汇总各账号进度</li></ol><span class="muted">目录选择与插件采集将在后续接入。</span></section><div class="dialog-footer"><span id="storage-note">账号别名与个人目标仅保存在本机浏览器。</span><button class="primary-button" id="save-accounts">保存账号别名</button></div></dialog>
+<dialog id="help-dialog" class="settings-dialog" aria-labelledby="help-title"><div class="dialog-heading"><h2 id="help-title">这份模板可以体验什么？</h2><button class="icon-button" data-close="help-dialog" aria-label="关闭说明"><svg><use href="#i-close"/></svg></button></div><div class="help-content"><p>这是一份纯本地界面预览，所有角色与进度均为演示数据。</p><ul><li>左侧切换子战网，顶部搜索或筛选角色。</li><li>点击角色，展开活动明细与个人目标。</li><li>目标与账号别名保存在当前浏览器，不修改游戏文件。</li><li>勾选紧凑视图，一屏查看更多角色。</li><li>角色行和账号组可以隐藏；通过显示管理恢复。隐藏项退出统计，记录保留。</li><li>按 / 搜索，按 Esc 关闭详情。</li></ul><p>团本进度按难度区分。总览的团本数是演示低保计入数，不是把多个难度的击杀数简单相加。</p><p>点击“添加周目标”创建任务；每个任务独立成列，表格内直接勾选或填写。点击任务表头可调整参与角色及删除任务，删除可撤销。左右移动按钮只滚动中间进度列，角色与状态固定。</p></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>
+
+
+
+
+
+
+
+
+
+

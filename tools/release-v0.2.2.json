@@ -1,0 +1,165 @@
+{
+  "version": "0.2.2",
+  "files": [
+    {
+      "path": "NODE-LICENSE.txt",
+      "size": 157609,
+      "sha256": "0D3371E921EA91519C5FB046F169EB2FB3AC3A9CEE53D06A7E87604425DC491B"
+    },
+    {
+      "path": "addon/WeeklyLedger/WeeklyLedger.lua",
+      "size": 12475,
+      "sha256": "23B61BD81814F3D79D74996BD2624175757CEA0A73A2D849D761AB50BA7FCB83"
+    },
+    {
+      "path": "addon/WeeklyLedger/WeeklyLedger.toc",
+      "size": 260,
+      "sha256": "4EF0F3E0595974E6A566AB84AA02BE06589811B1A306CBA335C08FB4594B4BF9"
+    },
+    {
+      "path": "launcher.cjs",
+      "size": 1811,
+      "sha256": "EA7589473BF7C0F24FDDFCB754DF86A3B471B442DF27326A666B213EA5FA2339"
+    },
+    {
+      "path": "lib/backup.cjs",
+      "size": 2863,
+      "sha256": "743C5D002F2C5C679696FE9C5C2496D3B4ABD02AD57715B9C787829F51557E18"
+    },
+    {
+      "path": "lib/deduplicate.cjs",
+      "size": 2478,
+      "sha256": "BE3802BF399611237E81C4DC89DC05D19188B3D8FD93C9D3F60FA9B921134CD7"
+    },
+    {
+      "path": "lib/lua-reader.cjs",
+      "size": 3578,
+      "sha256": "6A58DD51F0871556B5AB65883E2550CBCA142698921C3E67071814DB9356CE9D"
+    },
+    {
+      "path": "lib/sync.cjs",
+      "size": 13317,
+      "sha256": "FA6D626C63B1EC67C719A441A963395B5D2954EBDFA21BB33ADD21B3D1F7C7CB"
+    },
+    {
+      "path": "runtime/node.exe",
+      "size": 94278448,
+      "sha256": "64064D5E23B147119F2B52DAF73265160EB82F5FCE4A277A95AE0C53074BE0F2"
+    },
+    {
+      "path": "server.cjs",
+      "size": 10778,
+      "sha256": "CD2106976963C1705A8C8A0D6E47C9B8E9F1AC719CE1A6992C4981B5D0C89B8C"
+    },
+    {
+      "path": "web/app.js",
+      "size": 49607,
+      "sha256": "17FC45DC076E1D7DB65198F6CC80A66DEFC5C72DF988D2F2BB0B82D70BB532CF"
+    },
+    {
+      "path": "web/custom-goals-ui.js",
+      "size": 11482,
+      "sha256": "463EEBA162174EB42945307F985855321F65CA88EAA21EB74F1DBD1D162590C2"
+    },
+    {
+      "path": "web/custom-goals.js",
+      "size": 2369,
+      "sha256": "AFCD119A5B65539106A6783FFF99436D719E5BAB27EFF5A46CF476DF0067E7BB"
+    },
+    {
+      "path": "web/demo-data.js",
+      "size": 3724,
+      "sha256": "30EE4CCC80F3384CE6D9518874033A7A3C638C92781034E5E2DF24B7A619703A"
+    },
+    {
+      "path": "web/gear-art.js",
+      "size": 3742,
+      "sha256": "DE486DBA52AB4777D5D8A596C69BD69D51A6C0B304C76C9A01F3CB6CB11B9C85"
+    },
+    {
+      "path": "web/gear-icons.js",
+      "size": 3136930,
+      "sha256": "8D6CD426774DB25359B83471935611F8A81145A04AB728240EA719BD0714AA6A"
+    },
+    {
+      "path": "web/gear-model.js",
+      "size": 2676,
+      "sha256": "277D1211DD10E1CC97E0D07291EB5F4525DAB390A1EB543EEA768C86FB395BB9"
+    },
+    {
+      "path": "web/gear.css",
+      "size": 15953,
+      "sha256": "6CE50B0BCB5EE60FC132AD775FE69D1BEBC3C6399C0DAE85F4FE95CA57DFF0F4"
+    },
+    {
+      "path": "web/gear.js",
+      "size": 15466,
+      "sha256": "C69237850C3915ED7B743B45CE2992B2C5AB9920C1144D6587F5C9A11F99F8EE"
+    },
+    {
+      "path": "web/index.html",
+      "size": 19083,
+      "sha256": "5937491F4FFFD6233E9787D2E3266EB598EB7E7FE7BA00F283C894ECF2934E19"
+    },
+    {
+      "path": "web/live-client.js",
+      "size": 1206,
+      "sha256": "9EB7942117D0892414BF27FFD9C93C7012130909BA7DC3EDFC11D9B249681D17"
+    },
+    {
+      "path": "web/season.js",
+      "size": 102527,
+      "sha256": "65CE3B771C272A3A5AD891BA67BBB80CC97C85FCC225E422ED8AAA7565B2EAE1"
+    },
+    {
+      "path": "web/styles.css",
+      "size": 47848,
+      "sha256": "70721E9A8AD7EE40EE62F783B1BA3E06F2B70B6B2456A8CF9C7E3ADE39BC7C6D"
+    },
+    {
+      "path": "web/tracking-prompts.js",
+      "size": 971,
+      "sha256": "6B0E17F6F050585296AF6602DD791035316A92559D93191011E0023C4346E33C"
+    },
+    {
+      "path": "web/ui-data.js",
+      "size": 2075,
+      "sha256": "E5C97C696D536B36FEF1C7CC225D55B6685E2EAABEA4A341B73A94EAE4C6A3DF"
+    },
+    {
+      "path": "web/vault-metrics.js",
+      "size": 807,
+      "sha256": "66A0C82DCAF011D4CC44E7D7A8DC77CD799E67273409DE5021F544CEA82C68C1"
+    },
+    {
+      "path": "web/visibility.js",
+      "size": 1767,
+      "sha256": "9EB29C9AE5A5CCCCAD1BBA49D4E24B1CD89100C66D01331A3D9D39220417671D"
+    },
+    {
+      "path": "web/wish-model.js",
+      "size": 1422,
+      "sha256": "FF1E1DBAB78284EBA431EC9304F96EE162B5F8F1C5E7E50210EC254571C4286B"
+    },
+    {
+      "path": "web/wish-ui.js",
+      "size": 8007,
+      "sha256": "AEDAAD85C6196AEE788ED6269372AAF901933C5BEE7B0932A82826EB586F9C86"
+    },
+    {
+      "path": "web/wishes.css",
+      "size": 5714,
+      "sha256": "DF19F567ECDF2621E36335EA0E98000509C9663B4E3A7D0CAD1FC2F058DC0829"
+    },
+    {
+      "path": "使用说明.md",
+      "size": 6168,
+      "sha256": "036C5AD8D2A5975DBF89845B1C0FE8BE667A7CCAEA679CF84ACA071F93A88095"
+    },
+    {
+      "path": "启动.cmd",
+      "size": 92,
+      "sha256": "810167F2BDB7200450B8EC35CE0D5C0FBE8533F3AAFFD59814AB2EAC9852E8F4"
+    }
+  ]
+}

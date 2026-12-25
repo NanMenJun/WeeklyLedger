@@ -1,0 +1,8 @@
+## Interface: 120107
+## Title: WeeklyLedger 周常手册采集
+## Notes: 本地周常进度采集，仅保存公开接口返回的数据。
+## Author: WeeklyLedger
+## Version: 0.2.3
+## SavedVariables: WeeklyLedgerDB
+## X-WeeklyLedger-Owned: 1
+WeeklyLedger.lua

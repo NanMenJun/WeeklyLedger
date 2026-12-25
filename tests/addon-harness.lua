@@ -1,0 +1,83 @@
+_G.WeeklyLedgerDB=nil
+-- Simulate the game's shared slash command table and detect even self-assignment.
+local otherCommand = function() end
+local commands = {OTHER=otherCommand}
+setmetatable(_G, {
+ __index=function(_,key) if key=='SlashCmdList' then return commands end end,
+ __newindex=function(t,key,value)
+  assert(key~='SlashCmdList','addon must not assign the global SlashCmdList')
+  rawset(t,key,value)
+ end
+})
+local callback
+function CreateFrame() return {RegisterEvent=function()end,SetScript=function(_,_,fn)callback=fn end} end
+function UnitGUID()return 'Player-1-ABC'end
+function UnitName()return '霜序','测试服'end
+function GetRealmName()return '测试服'end
+function UnitClass()return '法师','MAGE'end
+function UnitLevel()return 90 end
+function GetBuildInfo()return '12.1.7','71401','date',120107 end
+function GetServerTime()return 1796983200 end
+C_DateAndTime={GetSecondsUntilWeeklyReset=function()return 400000 end}
+Enum={WeeklyRewardChestThresholdType={Raid=3,Activities=1,World=6}}
+C_WeeklyRewards={GetActivities=function()
+ local slots={};for _,kind in ipairs({3,1,6})do for i,threshold in ipairs(kind==3 and {2,4,6}or kind==1 and {1,4,8}or {2,4,8})do slots[#slots+1]={type=kind,index=i,threshold=threshold,progress=4,level=8,activityTierID=1}end end;return slots
+end,GetNumCompletedDungeonRuns=function()return 0,0,2 end,GetSortedProgressForActivity=function()return{{difficulty=8,numPoints=3},{difficulty=1,numPoints=1}}end}
+C_MythicPlus={GetRunHistory=function()return{{level=10,thisWeek=true},{level=9,thisWeek=true}}end}
+C_MythicPlus.GetOwnedKeystoneChallengeMapID=function()return 501 end
+C_MythicPlus.GetOwnedKeystoneLevel=function()return 10 end
+C_ChallengeMode={GetMapUIInfo=function(id)assert(id==501);return '测试副本'end}
+function RequestRaidInfo()end
+function GetNumSavedInstances()return 0 end
+local queuedTimer
+C_Timer={After=function(_,fn)queuedTimer=fn end}
+dofile('app/addon/WeeklyLedger/WeeklyLedger.lua')
+assert(SLASH_WEEKLYLEDGER1=='/weeklyledger' and type(commands.WEEKLYLEDGER)=='function')
+assert(commands.OTHER==otherCommand)
+commands.WEEKLYLEDGER()
+assert(WeeklyLedgerDB.characters['Player-1-ABC'],'command must refresh the current character')
+callback(nil,'PLAYER_LOGIN')
+assert(WeeklyLedgerDB.schemaVersion==1)
+local char=WeeklyLedgerDB.characters['Player-1-ABC']
+assert(char.name=='霜序' and char.modules.mythic.runs[2]==9)
+assert(char.modules.world.runs[4]==1)
+assert(char.modules.world.count==4)
+assert(char.keystone.status=='ok' and char.keystone.name=='测试副本' and char.keystone.level==10)
+C_MythicPlus.GetOwnedKeystoneChallengeMapID=function()return nil end
+C_MythicPlus.GetOwnedKeystoneLevel=function()return nil end
+callback(nil,'PLAYER_LOGOUT')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].keystone.status=='ok','logout empty API must preserve the last online key')
+callback(nil,'BAG_UPDATE_DELAYED')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].keystone.status=='ok','late logout events must not erase the key')
+queuedTimer()
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].keystone.status=='ok','queued logout timer must not erase the key')
+-- Reload the addon to represent the next UI session, then genuinely remove a key online.
+dofile('app/addon/WeeklyLedger/WeeklyLedger.lua')
+callback(nil,'PLAYER_LOGIN')
+callback(nil,'BAG_UPDATE_DELAYED')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].keystone.status=='none')
+C_MythicPlus.GetOwnedKeystoneChallengeMapID=function()return 501 end
+callback(nil,'BAG_UPDATE_DELAYED')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].keystone.status=='loading')
+C_MythicPlus=nil
+callback(nil,'BAG_UPDATE_DELAYED')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].modules.mythic.status=='unsupported')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].keystone.status=='unsupported')
+function GetAverageItemLevel() return 333,318.125 end
+function GetInventoryItemID(_,slot) if slot==1 then return 12345 end end
+function GetInventoryItemLink(_,slot) if slot==1 then return 'item:12345:99' end end
+C_Item={GetItemInfo=function(link) return '测试护目镜',link,4,200,90,'护甲','布甲','', 'INVTYPE_HEAD',42 end,
+ GetDetailedItemLevelInfo=function(link)assert(link=='item:12345:99');return 318 end,
+ GetItemStats=function()return {ITEM_MOD_HASTE_RATING_SHORT=123} end}
+C_TooltipInfo={GetInventoryItem=function()return {lines={{leftText='测试护目镜'},{leftText='装备：测试效果'}}}end}
+callback(nil,'PLAYER_EQUIPMENT_CHANGED')
+local gear=WeeklyLedgerDB.characters['Player-1-ABC'].gear
+assert(gear and gear.average==318.125 and gear.items[1].lv==318)
+assert(gear.items[1].stats['急速']==123 and gear.items[1].effect=='装备：测试效果')
+GetInventoryItemLink=function()return nil end
+callback(nil,'PLAYER_EQUIPMENT_CHANGED')
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].gear.items[1].lv==318)
+callback(nil,'PLAYER_LOGOUT')
+queuedTimer()
+assert(WeeklyLedgerDB.characters['Player-1-ABC'].gear.average==318.125)
+print('addon contract: PASS')

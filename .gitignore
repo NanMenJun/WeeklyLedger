@@ -1,0 +1,12 @@
+data/
+*.log
+*.zip
+*.exe
+.env*
+node_modules/
+outputs/
+work/
+tools/release/pack-*/
+/test-upgrade-*/
+/cache-check-*/
+/dedup-test-*/
