@@ -441,7 +441,7 @@
   }
   if(localMode){
     $('#live-source').hidden=false;$('#live-settings').hidden=false;
-    $('.demo-badge').textContent='本地数据 · 自动同步';$('.version').textContent='本地版 v0.2.5';$('.week-picker>span').textContent='按游戏周边界';
+    $('.demo-badge').textContent='本地数据 · 自动同步';$('.version').textContent='本地版 v0.2.6';$('.week-picker>span').textContent='按游戏周边界';
     $('.preview-notice p').textContent='只读取本机采集插件保存的数据，不需要战网账号或密码。首次采集的角色默认关闭，由你选择是否追踪。';
     $('.setup-preview .muted').textContent='首次安装插件后，请完整重启游戏以加载采集插件。';
     $('.setup-preview h3').textContent='采集与同步';

@@ -42,11 +42,34 @@ local function plain(v)
     if (issecretvalue and issecretvalue(v)) or type(v) ~= "string" then return "" end
     return (v:gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("|T.-|t",""):gsub("|A.-|a",""))
 end
+-- nil = unavailable, false = no upgrade path, table = the game's actual ranks.
+local function upgradePath(track, rank, maximum)
+    track=plain(track):match("^%s*(.-)%s*$")
+    if track=="" or not finite(rank) or not finite(maximum) then return nil end
+    if rank<1 or maximum<1 or rank%1~=0 or maximum%1~=0 then return nil end
+    return {track=track,rank=rank,max=maximum}
+end
+local function readUpgrade(link)
+    if not C_Item.GetItemUpgradeInfo then return nil end
+    local info=C_Item.GetItemUpgradeInfo(link)
+    if issecretvalue and issecretvalue(info) then return nil end
+    if not info then return false end
+    if finite(info.currentLevel) and finite(info.maxLevel) and info.currentLevel==0 and info.maxLevel==0 then return false end
+    return upgradePath(info.trackString,info.currentLevel,info.maxLevel)
+end
+local function tooltipUpgrade(text)
+    local value=text:match("^升级等级：(.*)") or text:match("^升级等级:(.*)") or text:match("^Upgrade Level:(.*)")
+    if not value then return nil end
+    local track, rank, maximum=value:match("^%s*(.-)%s*(%d+)%s*/%s*(%d+)%s*$")
+    return upgradePath(track,tonumber(rank),tonumber(maximum))
+end
 local function readItem(slot, id, link)
     local name, _, _, _, _, _, kind = call(C_Item, "GetItemInfo", link)
     local level = call(C_Item, "GetDetailedItemLevelInfo", link)
     if plain(name)=="" or not finite(level) or level==0 then return nil end
     local item = {id=id, name=plain(name), lv=level, type=plain(kind), stats={}}
+    local readable, upgrade=pcall(readUpgrade,link)
+    if readable then item.upgrade=upgrade end
     if C_Item.GetItemStats then
         local ok, stats = pcall(C_Item.GetItemStats,link)
         if ok and type(stats)=="table" then
@@ -62,7 +85,10 @@ local function readItem(slot, id, link)
             local lines={}
             for index,line in ipairs(tip.lines) do
                 local text=plain(line.leftText)
-                if index>1 and text~="" and (#lines<10) and (not next(item.stats) or text:find("^装备") or text:find("^使用") or text:find("^附魔") or text:find("^Equip:") or text:find("^Use:")) then
+                local fallback=tooltipUpgrade(text)
+                if fallback then
+                    if not item.upgrade then item.upgrade=fallback end
+                elseif index>1 and text~="" and (#lines<10) and (not next(item.stats) or text:find("^装备") or text:find("^使用") or text:find("^附魔") or text:find("^Equip:") or text:find("^Use:")) then
                     lines[#lines+1]=text
                 end
             end

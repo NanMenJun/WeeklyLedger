@@ -30,7 +30,7 @@ async function createApp({dataDir=path.join(__dirname,'data'),webRoot=null,autoD
  const engine=new SyncEngine({dataDir});await engine.init();if(autoDiscover&&!engine.config.roots.length){const roots=await discoverRoots();if(roots.length)await engine.setRoots(roots);}
  await engine.scan();
  let preferences={};try{preferences=JSON.parse(await fs.readFile(path.join(dataDir,'preferences.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw new Error('本地设置文件损坏，请先备份后恢复：'+error.message);}
- const identity={app:'WeeklyLedger',version:'0.2.5'};
+ const identity={app:'WeeklyLedger',version:'0.2.6'};
  const updater=require('./lib/updates.cjs').createUpdater({base:__dirname,dataDir,current:identity.version});
  const token=crypto.randomBytes(32).toString('hex');let interval;let address;let preferenceWrites=Promise.resolve();
  function mutate(operation){const job=preferenceWrites.then(operation);preferenceWrites=job.catch(()=>{});return job;}

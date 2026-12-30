@@ -13,6 +13,29 @@ test('actual gear level and stats survive normalization; no time-only revision',
  c.gear.items[1].lv++;assert.notEqual(read().revision,item.revision);
  c.gear.items[1].lv=-1;assert.equal(read().gear.status,'error');assert.equal(read().modules[0].status,'ok');
 });
+test('upgrade paths survive a backup and distinguish equal item levels without clamping over-cap ranks',()=>{
+ const {validateBackup}=require('../app/lib/backup.cjs');
+ const db=raw(),c=Object.values(db.characters)[0];
+ const item={id:55,lv:321,name:'护目镜',stats:{急速:200}};
+ c.gear={status:'ok',average:321,items:{1:item}};
+ const read=()=>normalizeDatabase(db,{root:'/game',folder:'A'},now);
+ const original=read().characters[0];
+ assert.equal(original.gear.items[1].upgrade,undefined);
+ item.upgrade={track:'英雄',rank:6,max:6};
+ const hero=read().characters[0];
+ assert.deepEqual(hero.gear.items[1].upgrade,item.upgrade);
+ item.upgrade={track:'神话',rank:2,max:6};
+ assert.notEqual(read().characters[0].revision,hero.revision);
+ item.upgrade.rank=9;
+ const {account,characters:[record]}=read();
+ const restored=validateBackup({schemaVersion:1,config:{roots:[]},preferences:{},cache:{schemaVersion:1,accounts:{[account.id]:account},records:{[record.id]:record},history:{}}},now);
+ assert.deepEqual(restored.cache.records[record.id].gear.items[1].upgrade,item.upgrade);
+ for(const bad of [{track:'英雄',rank:-1,max:6},{track:'<img>',rank:1,max:6},{track:'神话',rank:8,max:0},42]){
+  item.upgrade=bad;
+  assert.equal(read().characters[0].gear.items[1].upgrade,undefined);
+ }
+ item.upgrade=false;assert.equal(read().characters[0].gear.items[1].upgrade,false);
+});
 test('account-scoped identity and unsupported module remain distinct',()=>{
  const a=normalizeDatabase(raw(),{root:'/game',folder:'A'},now);const b=normalizeDatabase(raw(),{root:'/game',folder:'B'},now);
  assert.notEqual(a.characters[0].id,b.characters[0].id);assert.equal(a.characters[0].counts[2],null);assert.equal(a.characters[0].modules[2].status,'unsupported');

@@ -8,7 +8,13 @@ const GearUI=(()=>{
  
  const tag=source=>`<span class="g-src s${model.sources.indexOf(source)}">${glyph(['mountain','key','swords'][model.sources.indexOf(source)])}${source}</span>`;
  const srcTabs=(selected,items)=>`<div class="g-tabs" role="group" aria-label="装备来源">${['',...model.sources].map(s=>`<button data-source="${s}" aria-pressed="${s===selected}">${s||'全部来源'}<small>${s?items.filter(x=>x.source===s).length:items.length}</small></button>`).join('')}</div>`;
- const idBlock=x=>`<div class="g-item">${icon(x)}<div><strong>${esc(x.name)}</strong><small>${x.slot} · ${esc(x.type||'类型待同步')}　<b>${x.lv?'装等 '+x.lv:'物品 ID '+x.id}</b></small></div></div>`;
+ function upgradeLabel(item){
+  if(!item.lv||item.upgrade===false)return '';
+  const u=item.upgrade;
+  if(!u)return '<span class="g-rank pending" title="请确认采集插件已更新，登录该角色约 10 秒后输入 /reload">升级等级待采集</span>';
+  return '<span class="g-rank'+(u.rank>u.max?' boosted':'')+'">'+esc(u.track)+'（'+esc(u.rank)+'/'+esc(u.max)+'）</span>';
+ }
+ const idBlock=x=>`<div class="g-item">${icon(x)}<div><strong>${esc(x.name)}</strong><small>${x.slot} · ${esc(x.type||'类型待同步')}　<b>${x.lv?'装等 '+x.lv:'物品 ID '+x.id}</b>${upgradeLabel(x)}</small></div></div>`;
  const attribs=x=>`<div class="g-attrs">${Object.entries(x.stats).map(([k,v])=>`<div>${esc(k)}<strong>${v===null?'':'+'+v}</strong></div>`).join('')}</div>${x.effect?`<p class="g-effect">${esc(x.effect)}</p>`:''}${x.via?`<p class="g-effect">套装兑换 · ${esc(x.via)}</p>`:''}${!Object.keys(x.stats).length&&!x.effect?'<p class="g-effect">暂无固定属性数据</p>':''}`;
  const caption=x=>Object.keys(x.stats).filter(t=>['暴击','精通','急速','全能'].includes(t)).join(' / ');
  const options=(list,label)=>`<option value="">${label}</option>`+list.map(x=>`<option>${x}</option>`).join('');

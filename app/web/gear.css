@@ -267,3 +267,8 @@
  .g-tools .g-tabs{gap:0}
  .g-browsing .sidebar{padding-block:var(--space-3)}
 }
+
+.g-item .g-rank{display:inline-block;margin-inline-start:var(--space-2);font-weight:600;color:var(--g-purple);white-space:nowrap}
+.g-item .g-rank.boosted{color:var(--green)}
+.g-item .g-rank.pending{color:var(--muted);font-weight:400;cursor:help}
+.g-item>div{min-width:0;overflow-wrap:anywhere}

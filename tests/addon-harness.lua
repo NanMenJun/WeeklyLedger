@@ -74,6 +74,31 @@ callback(nil,'PLAYER_EQUIPMENT_CHANGED')
 local gear=WeeklyLedgerDB.characters['Player-1-ABC'].gear
 assert(gear and gear.average==318.125 and gear.items[1].lv==318)
 assert(gear.items[1].stats['急速']==123 and gear.items[1].effect=='装备：测试效果')
+local function sampleUpgrade()
+ callback(nil,'PLAYER_EQUIPMENT_CHANGED')
+ return WeeklyLedgerDB.characters['Player-1-ABC'].gear.items[1]
+end
+for _,case in ipairs({{'英雄',6,6},{'神话',2,6},{'神话',6,6},{'神话',8,6},{'神话',9,6},{'新路线',5,8}}) do
+ C_Item.GetItemUpgradeInfo=function(link)
+  assert(link=='item:12345:99')
+  return {trackString=case[1],currentLevel=case[2],maxLevel=case[3]}
+ end
+ local u=sampleUpgrade().upgrade
+ assert(u and u.track==case[1] and u.rank==case[2] and u.max==case[3],'missing or clamped upgrade')
+end
+C_Item.GetItemUpgradeInfo=function()error('info unavailable')end
+C_TooltipInfo.GetInventoryItem=function()return {lines={{leftText='测试护目镜'},{leftText='升级等级：|cffffd200神话|r 9/6'},{leftText='装备：测试效果'}}}end
+local fallback=sampleUpgrade()
+assert(fallback.upgrade.track=='神话' and fallback.upgrade.rank==9 and fallback.effect=='装备：测试效果')
+C_Item.GetItemUpgradeInfo=function() return nil end
+C_TooltipInfo.GetInventoryItem=function()return {lines={{leftText='测试护目镜'},{leftText='套装效果 2/4'}}}end
+assert(sampleUpgrade().upgrade==false,'no track on crafted or unrelated tooltip')
+C_Item.GetItemUpgradeInfo=function()return {trackString='',currentLevel=0,maxLevel=0}end
+assert(sampleUpgrade().upgrade==false,'zero levels are not a track')
+C_Item.GetItemUpgradeInfo=function()return {trackString='英雄',currentLevel=6,maxLevel=6}end
+issecretvalue=function(v)return v=='英雄'end
+assert(sampleUpgrade().upgrade==nil,'private values stay unknown')
+issecretvalue=nil
 GetInventoryItemLink=function()return nil end
 callback(nil,'PLAYER_EQUIPMENT_CHANGED')
 assert(WeeklyLedgerDB.characters['Player-1-ABC'].gear.items[1].lv==318)

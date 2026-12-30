@@ -14,6 +14,12 @@ function normalizeKeystone(value){
  return {status:['loading','unsupported','error'].includes(value.status)?value.status:'error',message:text(value.message)||'钥匙数据无效'};
 }
 const classes={DEMONHUNTER:'demon',MAGE:'mage',DRUID:'druid',PALADIN:'paladin',WARRIOR:'warrior',PRIEST:'priest',SHAMAN:'shaman',WARLOCK:'warlock',HUNTER:'hunter',MONK:'monk',DEATHKNIGHT:'warrior',ROGUE:'hunter',EVOKER:'monk'};
+function normalizeUpgrade(value){
+ if(value===false)return false;
+ if(!value||typeof value.track!=='string'||!/^\p{L}[\p{L}\p{M} '-]{0,39}$/u.test(value.track))return;
+ if(![value.rank,value.max].every(n=>Number.isInteger(n)&&number(n,1,999)))return;
+ return {track:value.track,rank:value.rank,max:value.max};
+}
 function normalizeGear(value){
  if(value==null)return null;
  const fail={status:'error',message:'装备快照无效，请更新插件后重新采集'};
@@ -30,6 +36,8 @@ function normalizeGear(value){
    stats[name]=n;
   }
   gear.items[slot]={id:item.id,name:text(item.name),lv:item.lv,type:text(item.type,50),stats,effect:text(item.effect,1400)};
+  const upgrade=normalizeUpgrade(item.upgrade);
+  if(upgrade!==undefined)gear.items[slot].upgrade=upgrade;
  }
  return gear;
 }
@@ -62,7 +70,7 @@ function normalizeDatabase(raw,source,now){
   });
   const keystone=normalizeKeystone(record.keystone);
   const gear=normalizeGear(record.gear);
-  const revision=hash(JSON.stringify([record.name,record.realm,record.classToken,weekStart,modules,keystone,...(gear?.items?[gear.average,Object.values(gear.items).map(item=>[item.id,item.lv,item.stats])]:[])]));
+  const revision=hash(JSON.stringify([record.name,record.realm,record.classToken,weekStart,modules,keystone,...(gear?.items?[gear.average,Object.values(gear.items).map(item=>[item.id,item.lv,item.stats,...(item.upgrade?[item.upgrade]:[])])]:[])]));
   characters.push({id:accountId+':'+record.guid,guid:record.guid,account:accountId,name:text(record.name,80),realm:text(record.realm,120),className:text(record.className,60),classToken:text(record.classToken,32),gear,color:classes[record.classToken]||'priest',mark:Array.from(record.name)[0],version:text(record.version),build:text(record.build),updatedAt:record.updatedAt,nextReset,weekStart,modules,counts:modules.map(module=>module.count),runs:modules[1].runs,delves:modules[2].runs,raid:null,lockouts:modules[0].lockouts||[],goals:[0,0,0],keystone,sourceState:'ok',revision});
  }
  return {account,characters};
