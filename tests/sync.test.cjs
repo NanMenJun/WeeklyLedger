@@ -63,6 +63,28 @@ test('keystone import keeps owned and absent keys distinct from legacy unknown d
  record.keystone={status:'none'};const absent=read();assert.equal(absent.keystone.status,'none');assert.notEqual(owned.revision,absent.revision);
  record.keystone={status:'ok',mapId:501,level:-1,name:'坏数据'};assert.equal(read().keystone.status,'error');
 });
+test('great vault status survives backup, expires on reset and never affects activity counts',()=>{
+ const {validateBackup}=require('../app/lib/backup.cjs');
+ const {chestInfo}=require('../app/web/ui-data.js');
+ const data=raw(),input=Object.values(data.characters)[0];
+ const read=()=>normalizeDatabase(data,{root:'/game',folder:'A'},now);
+ const original=read().characters[0];
+ assert.equal(chestInfo(original).status,'unknown');
+ for(const status of ['ready','opened','claimed','none','unknown','invalid']){
+  input.vaultChest=status;
+  const {account,characters:[record]}=read();
+  assert.deepEqual(record.counts,original.counts);
+  assert.equal(record.vaultChest,status==='invalid'?'unknown':status);
+  assert.equal(chestInfo(record).pending,['ready','opened'].includes(status));
+  assert.equal(chestInfo({...record,sourceState:'error'}).status,'unknown');
+  const restored=validateBackup({schemaVersion:1,config:{roots:[]},preferences:{},cache:{schemaVersion:1,accounts:{[account.id]:account},records:{[record.id]:record},history:{}}},now);
+  assert.equal(restored.cache.records[record.id].vaultChest,record.vaultChest);
+  const engine=new SyncEngine({dataDir:'unused',now:()=>reset+120});
+  engine.config.roots=['/game'];engine.accounts[account.id]=account;engine.records[record.id]=record;
+  assert.equal(engine.view().characters[0].vaultChest,'unknown');
+  assert.equal(engine.view(record.weekStart).characters[0].vaultChest,record.vaultChest);
+ }
+});
 test('weekly rollover clears raid lockout details in the current view',async()=>{
  const engine=new SyncEngine({dataDir:'unused',now:()=>reset+1});
  const source={root:'/game',folder:'A'};const normalized=normalizeDatabase(raw(),source,now);const character=normalized.characters[0];

@@ -273,3 +273,26 @@
  .order-row{gap:var(--space-1)}
  .order-level{font-size:var(--font-xs)}
 }
+
+/* Great Vault collection and this week's goals are independent. */
+#chest-filter b{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-start:var(--space-1)}
+#chest-filter.has-rewards{color:var(--gold)}
+#chest-filter.has-rewards.selected{background:var(--gold-soft)}
+.chest-line,.vault-chest,.chest-detail>div{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.chest-line{margin-top:var(--space-1);row-gap:0}
+.chest-line .vault-total{margin:0}
+.vault-chest{display:inline-flex;color:var(--muted);font-size:var(--font-xs);font-weight:500;gap:var(--space-1);flex-wrap:nowrap;white-space:nowrap}
+.vault-chest svg{width:14px;height:14px}
+.vault-chest.ready,.vault-chest.opened{color:var(--gold)}
+.vault-chest.claimed{color:var(--green)}
+.vault-chest.unknown{color:var(--faint)}
+.chest-detail{padding:var(--space-3) var(--space-4);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md);margin-bottom:var(--space-5)}
+.chest-detail>div{justify-content:space-between}
+.chest-detail p{margin:var(--space-1) 0 0;color:var(--muted);font-size:var(--font-sm)}
+@media(max-width:760px){
+ .status-tabs{flex-wrap:wrap;justify-content:flex-start}
+ .matrix-status .vault-chest,.chest-line .vault-total{font-size:10px}
+ .matrix-status .vault-chest svg{height:12px;width:12px}
+ .chest-line{flex-direction:column;align-items:flex-start}
+ .status-tabs button{padding:var(--space-2) var(--space-1)}
+}

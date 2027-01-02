@@ -129,7 +129,38 @@ local function equipment(previous)
     end
     return result
 end
-local function collect()
+-- Reward collection belongs to the current reset period, not to this week's earned slots.
+local seenRewardReset, openedReset
+local function rewardFlag(name)
+    local ok, value=pcall(call,C_WeeklyRewards,name)
+    if not ok or (issecretvalue and issecretvalue(value)) or type(value)~="boolean" then return nil end
+    return value
+end
+local function chestState(previous, nextReset, rewardEvent)
+    local last=previous and type(previous.nextReset)=="number" and math.abs(previous.nextReset-nextReset)<60 and previous.vaultChest
+    if last=="opened" then openedReset=nextReset end
+    local available=rewardFlag("HasAvailableRewards")
+    if available==nil then return "unknown" end
+    if available then
+        seenRewardReset=nextReset
+        if (openedReset and math.abs(openedReset-nextReset)<60) or (rewardFlag("HasInteraction") and rewardFlag("CanClaimRewards")) then
+            openedReset=nextReset
+            return "opened"
+        end
+        return "ready"
+    end
+    if last=="claimed" then return "claimed" end
+    -- A login with no available reward alone cannot establish that it was claimed.
+    if seenRewardReset and math.abs(seenRewardReset-nextReset)<60 then
+        if rewardEvent then
+            seenRewardReset,openedReset=nil,nil
+            return "claimed"
+        end
+        if last=="ready" or last=="opened" then return last end
+    end
+    return "none"
+end
+local function collect(rewardEvent)
     local guid = UnitGUID("player")
     if not guid then return end
     local now = GetServerTime()
@@ -215,37 +246,51 @@ local function collect()
         guid = guid, name = name, realm = realm and realm ~= "" and realm or GetRealmName(),
         className = className, classToken = classToken, updatedAt = now, nextReset = now + reset,
         version = version, build = build, interface = interface,
+        vaultChest = chestState(previous,now+reset,rewardEvent),
         modules = {raid = raid, mythic = mythic, world = world}, keystone = keystone, gear=gear
     }
     lastError = nil
 end
-local function capture()
+local function capture(rewardEvent)
     if loggingOut then return end
-    local ok, message = pcall(collect)
+    local ok, message = pcall(collect,rewardEvent)
     if not ok then
         message = tostring(message)
         if lastError ~= message then print("|cffffcc66周常手册：|r采集未完成，稍后重试。" .. string.sub(message, 1, 140)) end
         lastError = message
     end
 end
-frame:SetScript("OnEvent", function(_, event)
+local rewardRefreshQueued=false
+frame:SetScript("OnEvent", function(_, event, interaction)
     -- SavedVariables will write the last online snapshot. Teardown API values
     -- must never overwrite it, including queued bag/map events or timers.
     if event == "PLAYER_LOGOUT" then loggingOut = true; return end
+    if event=="PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
+        if not Enum or not Enum.PlayerInteractionType or interaction~=Enum.PlayerInteractionType.WeeklyRewards then return end
+    end
+    if event=="WEEKLY_REWARDS_UPDATE" or event=="WEEKLY_REWARDS_ITEM_CHANGED" or event=="PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
+        capture(true)
+        if not rewardRefreshQueued and C_Timer and C_Timer.After then
+            rewardRefreshQueued=true
+            C_Timer.After(1,function() rewardRefreshQueued=false; capture(true) end)
+        end
+        return
+    end
     if event == "PLAYER_EQUIPMENT_CHANGED" or event=="PLAYER_AVG_ITEM_LEVEL_UPDATE" or event=="PLAYER_ENTERING_WORLD" then gearDirty=true end
     if event=="PLAYER_REGEN_ENABLED" and not gearDirty then return end
     if event == "PLAYER_LOGIN" then
         loggingOut = false
+        seenRewardReset,openedReset=nil,nil
         gearDirty=true
         if type(RequestRaidInfo) == "function" then RequestRaidInfo() end
         capture()
         if C_Timer and C_Timer.After then
             C_Timer.After(3, function() gearDirty=true; capture() end)
-            C_Timer.After(10, function() if gearDirty then capture() end end)
+            C_Timer.After(10, function() capture() end)
         end
     else capture() end
 end)
-for _, event in ipairs({"PLAYER_LOGIN", "PLAYER_LOGOUT", "WEEKLY_REWARDS_UPDATE", "UPDATE_INSTANCE_INFO", "CHALLENGE_MODE_COMPLETED", "BAG_UPDATE_DELAYED", "CHALLENGE_MODE_MAPS_UPDATE", "PLAYER_EQUIPMENT_CHANGED","PLAYER_AVG_ITEM_LEVEL_UPDATE","PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED"}) do
+for _, event in ipairs({"PLAYER_LOGIN", "PLAYER_LOGOUT", "WEEKLY_REWARDS_UPDATE", "WEEKLY_REWARDS_ITEM_CHANGED", "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "UPDATE_INSTANCE_INFO", "CHALLENGE_MODE_COMPLETED", "BAG_UPDATE_DELAYED", "CHALLENGE_MODE_MAPS_UPDATE", "PLAYER_EQUIPMENT_CHANGED","PLAYER_AVG_ITEM_LEVEL_UPDATE","PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED"}) do
     local ok = pcall(frame.RegisterEvent, frame, event)
     if not ok then print("周常手册：此客户端不支持事件 " .. event) end
 end

@@ -43,6 +43,43 @@ assert(char.name=='霜序' and char.modules.mythic.runs[2]==9)
 assert(char.modules.world.runs[4]==1)
 assert(char.modules.world.count==4)
 assert(char.keystone.status=='ok' and char.keystone.name=='测试副本' and char.keystone.level==10)
+assert(char.vaultChest=='unknown','missing vault API must not imply claimed')
+local function chest(event)
+ callback(nil,event or 'WEEKLY_REWARDS_UPDATE')
+ return WeeklyLedgerDB.characters['Player-1-ABC'].vaultChest
+end
+local available,interacting,choose=false,false,false
+C_WeeklyRewards.HasAvailableRewards=function()return available end
+C_WeeklyRewards.HasInteraction=function()return interacting end
+C_WeeklyRewards.CanClaimRewards=function()return choose end
+assert(chest()=='none','no reward is not a confirmed claim')
+available=true
+assert(chest()=='ready')
+choose=true
+assert(chest()=='ready','preview outside the vault must not count as opened')
+interacting=true
+assert(chest('WEEKLY_REWARDS_ITEM_CHANGED')=='opened')
+interacting=false
+assert(chest('BAG_UPDATE_DELAYED')=='opened','closing the window without choosing keeps the reminder')
+available=false
+assert(chest('PLAYER_LOGIN')~='claimed')
+available=true
+assert(chest()=='opened','a temporary empty response at login cannot erase a prior opening')
+available=false
+assert(chest()=='claimed')
+assert(chest('PLAYER_LOGIN')=='claimed')
+local oldReset=C_DateAndTime.GetSecondsUntilWeeklyReset
+C_DateAndTime.GetSecondsUntilWeeklyReset=function()return 600000 end
+assert(chest()=='none','new reset must clear claimed marker')
+available=true
+assert(chest()=='ready')
+available=false
+assert(chest('PLAYER_LOGIN')~='claimed','early login false must not count as a claim')
+available=nil
+assert(chest()=='unknown')
+C_WeeklyRewards.HasAvailableRewards=function()error('unavailable')end
+assert(chest()=='unknown' and WeeklyLedgerDB.characters['Player-1-ABC'].modules.world.count==4)
+C_DateAndTime.GetSecondsUntilWeeklyReset=oldReset
 C_MythicPlus.GetOwnedKeystoneChallengeMapID=function()return nil end
 C_MythicPlus.GetOwnedKeystoneLevel=function()return nil end
 callback(nil,'PLAYER_LOGOUT')

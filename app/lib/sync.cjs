@@ -70,8 +70,9 @@ function normalizeDatabase(raw,source,now){
   });
   const keystone=normalizeKeystone(record.keystone);
   const gear=normalizeGear(record.gear);
-  const revision=hash(JSON.stringify([record.name,record.realm,record.classToken,weekStart,modules,keystone,...(gear?.items?[gear.average,Object.values(gear.items).map(item=>[item.id,item.lv,item.stats,...(item.upgrade?[item.upgrade]:[])])]:[])]));
-  characters.push({id:accountId+':'+record.guid,guid:record.guid,account:accountId,name:text(record.name,80),realm:text(record.realm,120),className:text(record.className,60),classToken:text(record.classToken,32),gear,color:classes[record.classToken]||'priest',mark:Array.from(record.name)[0],version:text(record.version),build:text(record.build),updatedAt:record.updatedAt,nextReset,weekStart,modules,counts:modules.map(module=>module.count),runs:modules[1].runs,delves:modules[2].runs,raid:null,lockouts:modules[0].lockouts||[],goals:[0,0,0],keystone,sourceState:'ok',revision});
+  const vaultChest=['ready','opened','claimed','none'].includes(record.vaultChest)?record.vaultChest:'unknown';
+  const revision=hash(JSON.stringify([record.name,record.realm,record.classToken,weekStart,modules,keystone,...(vaultChest==="unknown"?[]:[vaultChest]),...(gear?.items?[gear.average,Object.values(gear.items).map(item=>[item.id,item.lv,item.stats,...(item.upgrade?[item.upgrade]:[])])]:[])]));
+  characters.push({id:accountId+':'+record.guid,guid:record.guid,account:accountId,name:text(record.name,80),realm:text(record.realm,120),className:text(record.className,60),classToken:text(record.classToken,32),gear,color:classes[record.classToken]||'priest',mark:Array.from(record.name)[0],version:text(record.version),build:text(record.build),updatedAt:record.updatedAt,nextReset,weekStart,modules,counts:modules.map(module=>module.count),runs:modules[1].runs,delves:modules[2].runs,raid:null,lockouts:modules[0].lockouts||[],goals:[0,0,0],keystone,vaultChest,sourceState:'ok',revision});
  }
  return {account,characters};
 }
@@ -146,7 +147,7 @@ class SyncEngine{
   const now=this.now();
   const characters=Object.values(records).filter(char=>accountIds.has(char.account)).map(char=>{
    const stale=!weekStart&&now>=char.nextReset;
-   return {...char,counts:stale?null:char.counts,runs:stale?null:char.runs,delves:stale?null:char.delves,lockouts:stale?[]:char.lockouts,modules:char.modules.map(module=>stale?{...module,status:'stale',message:'本周尚未同步',runs:null,lockouts:[]}:module),updated:new Date(char.updatedAt*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),stale};
+   return {...char,vaultChest:stale?'unknown':char.vaultChest??'unknown',counts:stale?null:char.counts,runs:stale?null:char.runs,delves:stale?null:char.delves,lockouts:stale?[]:char.lockouts,modules:char.modules.map(module=>stale?{...module,status:'stale',message:'本周尚未同步',runs:null,lockouts:[]}:module),updated:new Date(char.updatedAt*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),stale};
   });
   const knownStarts=Object.values(this.records).map(record=>record.weekStart);
   const latest=knownStarts.length?Math.max(...knownStarts):null;

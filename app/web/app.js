@@ -111,7 +111,7 @@
   }
   function matches(char) {
     return (state.account === 'all' || char.account === state.account)
-      && (state.status === 'all' || statusFor(char).kind === state.status)
+      && (state.status === 'all' || (state.status==='chest'?window.WeeklyData.chestInfo(char).pending:statusFor(char).kind === state.status))
       && `${escape(char.name)} ${escape(char.className)} ${escape(char.realm)} ${alias(char.account)} ${char.account}`.toLowerCase().includes(state.search.toLowerCase());
   }
   function renderAccounts() {
@@ -143,16 +143,24 @@
     const targetMet = targetTier > 0 && (module?module.slots[targetTier-1].progress>=module.slots[targetTier-1].threshold:count>=activity.thresholds[targetTier-1]);
     return `<td class="progress-cell ${targetMet ? 'done' : count === 0 ? 'zero' : ''}"><div class="progress-top"><span class="progress-number">${count}<small> / ${maximum}</small></span><span class="progress-label" title="${escape(levelTooltip)}">${label}</span></div><div class="vault-slots" role="img" aria-label="已解锁 ${unlocked} 档，个人目标${targetTier ? `第 ${targetTier} 档` : '未设置'}">${activity.thresholds.map((threshold,tier) => `<span class="slot ${(module?module.slots[tier].progress>=threshold:count>=threshold) ? 'unlocked' : ''} ${tier+1 === targetTier && !targetMet ? 'target' : ''}" title="${escape(metric?levelTooltip.split('；')[tier]:`第 ${tier+1} 档：${threshold}${activity.unit}`)}${tier+1 === targetTier?'（个人目标）':''}"></span>`).join('')}</div></td>`;
   }
-  function stateLabel(char) {
+  function chestBadge(char,detail=false) {
+    if(!localMode||state.week!=='current')return '';
+    const info=window.WeeklyData.chestInfo(char);
+    const badge=`<span class="vault-chest ${info.status}" title="宏伟宝库 · ${info.hint}" aria-label="宏伟宝库，${info.label}">${icons('chest')}${info.label}</span>`;
+    return detail?`<div class="chest-detail"><div><strong>宏伟宝库</strong>${badge}</div><p>${info.hint}</p></div>`:badge;
+  }
+  function stateLabel(char,row=false) {
     const status = statusFor(char);
     const missing=customModel.forCharacter(state.customTasks,char.id,weekKey()).filter(task=>customModel.value(task,char.id,weekKey())<task.target);
     const descriptions=missing.map(task=>task.type==='check'?`${task.name}未完成`:`${task.name}差${task.target-customModel.value(task,char.id,weekKey())}次`);
     const extra=missing.length?`<div class="custom-missing" title="${escape(descriptions.join('；'))}">周目标：${escape(descriptions.slice(0,2).join('、'))}${missing.length>2?` 等${missing.length}项`:''}</div>`:'';
     const vault=vaultFor(char);
     const total=vault.target>0?`<div class="vault-total">低保 ${vault.unknown===3?'待确认':`${vault.unknown?'≥':''}${vault.unlocked}`} / ${vault.target} 格</div>`:'';
-    return `<div class="state-label ${status.kind}">${icons(status.kind === 'complete' ? 'check' : status.kind === 'pending' ? 'clock' : 'arrow')}<span>${escape(status.text)}</span></div>${total}${extra}`;
+    const badge=row?chestBadge(char):'';
+    const line=badge?'<div class="chest-line">'+total+badge+'</div>':total;
+    return `<div class="state-label ${status.kind}">${icons(status.kind === 'complete' ? 'check' : status.kind === 'pending' ? 'clock' : 'arrow')}<span>${escape(status.text)}</span></div>${line}${extra}`;
   }
-  function renderSummary(characters) {
+  function renderSummary(characters,unclaimed) {
     const summary = {complete:0,incomplete:0,pending:0,tracking:0};
     characters.forEach(char => summary[statusFor(char).kind]++);
     $('#stat-total').textContent = characters.length;
@@ -165,6 +173,10 @@
       $('#next-step').innerHTML = `${icons('eye-off')}<span>当前范围没有显示的角色，可在显示管理中恢复。</span><button data-open-management>管理显示范围${icons('arrow')}</button>`;
     } else if (state.week !== 'current') {
       $('#next-step').innerHTML = `${icons('clock')}<span>正在查看<strong>上周演示快照</strong>，不参与本周待办；目标沿用当前设置。</span><button id="back-current">回到本周${icons('arrow')}</button>`;
+    } else if (state.status==='chest'&&unclaimed) {
+      $('#next-step').innerHTML=icons('chest')+'<span>前往游戏内的宏伟宝库领取奖励，领取后输入 <strong>/reload</strong> 或正常退出角色，更新看板。</span>';
+    } else if (unclaimed) {
+      $('#next-step').innerHTML=icons('chest')+'<span>还有 <strong>'+unclaimed+' 个角色</strong> 的宏伟宝库奖励未领取。</span><button data-status="chest">查看角色'+icons('arrow')+'</button>';
     } else if (next) {
       const task = statusFor(next).next;
       const action=task.index===-2?`再解锁 <strong>${task.remaining} 个低保格子</strong>`:`再完成 <strong>${task.remaining}${task.activity.unit}${escape(task.activity.name === '团本' ? '击杀' : task.activity.name)}</strong>`;
@@ -180,9 +192,15 @@
     renderAccounts();GearUI.sync();
     const characters = visibility.trackedCharacters(currentCharacters(),state);
     const scoped = characters.filter(char => state.account === 'all' || char.account === state.account);
+    const chestFilter=$('#chest-filter');
+    chestFilter.hidden=!localMode||state.week!=='current';
+    if(chestFilter.hidden&&state.status==='chest')state.status='all';
+    const unclaimed=scoped.filter(char=>window.WeeklyData.chestInfo(char).pending).length;
+    chestFilter.querySelector('b').textContent=unclaimed;
+    chestFilter.classList.toggle('has-rewards',unclaimed>0);
     const visible = window.WeeklyData.orderCharacters(characters.filter(matches),state.characterOrder);
     orderUI.sync(state.characterOrder,scoped.length);
-    renderSummary(scoped);
+    renderSummary(scoped,unclaimed);
     $('#result-count').textContent = `${visible.length} / ${scoped.length} 个角色`;
     document.querySelectorAll('[data-status]').forEach(button => {
       button.classList.toggle('selected',button.dataset.status === state.status);
@@ -198,11 +216,11 @@
     const middleCount=4+tasks.length;
     $('#roster-columns').innerHTML='<col class="matrix-character-col">'+demo.activities.map(()=>'<col class="matrix-activity-col">').join('')+tasks.map(()=>'<col class="matrix-task-col">').join('')+'<col class="matrix-add-col"><col class="matrix-status-col">';
     $('table').style.width=`max(100%, calc(var(--matrix-character-width) + var(--matrix-status-width) + var(--matrix-activity-width) * 3 + ${tasks.length*112+44}px))`;
-    $('#roster-head').innerHTML=`<tr><th scope="col" class="matrix-character">角色 / 服务器</th>${demo.activities.map(activity=>`<th scope="col"><span>${icons(activity.icon)}${activity.name}</span><small>${activity.id==='raid'?'本周击杀':'完成次数'} · 低保档位</small></th>`).join('')}${tasks.map(task=>customUI.header(task)).join('')}<th scope="col" class="matrix-add"><button data-custom-goal="all" aria-label="添加自定义周目标" title="添加自定义周目标">${icons('plus')}</button></th><th scope="col" class="matrix-status">本周状态<small>含自定义任务</small></th></tr>`;
+    $('#roster-head').innerHTML=`<tr><th scope="col" class="matrix-character">角色 / 服务器</th>${demo.activities.map(activity=>`<th scope="col"><span>${icons(activity.icon)}${activity.name}</span><small>${activity.id==='raid'?'本周击杀':'完成次数'} · 低保档位</small></th>`).join('')}${tasks.map(task=>customUI.header(task)).join('')}<th scope="col" class="matrix-add"><button data-custom-goal="all" aria-label="添加自定义周目标" title="添加自定义周目标">${icons('plus')}</button></th><th scope="col" class="matrix-status">本周状态<small>周目标 · 宝库</small></th></tr>`;
     $('#roster-body').innerHTML = demo.accounts.map(account => {
       const group = visible.filter(char => char.account === account.id);
       if (!group.length) return '';
-      return `<tr class="account-row"><th class="matrix-character" scope="row"><div class="group-title"><b>${escape(account.code)}</b><span class="group-alias">${escape(alias(account.id))}</span></div></th><td colspan="${middleCount}" class="group-spacer"></td><td class="matrix-status group-tail">${group.length} 个角色</td></tr>` + group.map(char => `<tr class="character-row ${char.color}"><td class="matrix-character"><div class="character-cell"><span class="avatar" aria-hidden="true">${escape(char.mark)}</span><div><div class="character-heading"><button class="character-name" title="查看角色装备和装等" data-gear="${char.id}">${escape(char.name)}</button><span class="character-keystone" title="${escape(window.WeeklyData.keystoneLabel(char))}">${escape(window.WeeklyData.keystoneLabel(char))}</span></div><span class="character-meta"><b class="g-inline">装等 ${GearUI.level(char)}</b> ${escape(char.className)} · ${escape(char.realm)}</span></div></div></td>${demo.activities.map((_,index) => progressCell(char,index)).join('')}${tasks.map(task=>customUI.cell(char,task)).join('')}<td class="matrix-add"></td><td class="matrix-status"><div class="status-content">${stateLabel(char)}<div class="state-date">${char.counts ? '采集于 ' : '最近记录：'}${escape(char.updated)}</div></div><button class="status-detail" data-detail="${char.id}" aria-label="查看 ${escape(alias(char.account))} ${escape(char.name)} 的详情">${icons('arrow')}</button></td></tr>`).join('');
+      return `<tr class="account-row"><th class="matrix-character" scope="row"><div class="group-title"><b>${escape(account.code)}</b><span class="group-alias">${escape(alias(account.id))}</span></div></th><td colspan="${middleCount}" class="group-spacer"></td><td class="matrix-status group-tail">${group.length} 个角色</td></tr>` + group.map(char => `<tr class="character-row ${char.color}"><td class="matrix-character"><div class="character-cell"><span class="avatar" aria-hidden="true">${escape(char.mark)}</span><div><div class="character-heading"><button class="character-name" title="查看角色装备和装等" data-gear="${char.id}">${escape(char.name)}</button><span class="character-keystone" title="${escape(window.WeeklyData.keystoneLabel(char))}">${escape(window.WeeklyData.keystoneLabel(char))}</span></div><span class="character-meta"><b class="g-inline">装等 ${GearUI.level(char)}</b> ${escape(char.className)} · ${escape(char.realm)}</span></div></div></td>${demo.activities.map((_,index) => progressCell(char,index)).join('')}${tasks.map(task=>customUI.cell(char,task)).join('')}<td class="matrix-add"></td><td class="matrix-status"><div class="status-content">${stateLabel(char,true)}<div class="state-date">${char.counts ? '采集于 ' : '最近记录：'}${escape(char.updated)}</div></div><button class="status-detail" data-detail="${char.id}" aria-label="查看 ${escape(alias(char.account))} ${escape(char.name)} 的详情">${icons('arrow')}</button></td></tr>`).join('');
     }).join('');
     const known = visible.filter(char => [0,1,2].every(index=>window.WeeklyData.moduleTotal([char],index).known===1));
     const totals=[0,1,2].map(index=>window.WeeklyData.moduleTotal(visible,index));
@@ -213,6 +231,10 @@
     $('#empty-description').textContent = scoped.length ? '试试其他账号，或清除搜索与进度筛选。' : '隐藏的角色与记录仍保留，可在显示管理中恢复。';
     $('#clear-filters').hidden = !scoped.length && !characters.length;
     $('#empty-visibility-button').hidden = scoped.length > 0;
+    if(state.status==='chest'&&scoped.length&&!visible.length&&!state.search){
+      $('#empty-title').textContent='暂未发现待领的宝库奖励';
+      $('#empty-description').textContent=scoped.some(char=>window.WeeklyData.chestInfo(char).status==='unknown')?'还有角色的宝库状态待同步。请登录后输入 /reload 或正常退出角色。':'当前范围内没有已知待领的奖励。';
+    }
     scroller.scrollLeft=scrollLeft;
     if(focused){const replacement=[...document.querySelectorAll('[data-inline-task]')].find(input=>input.dataset.taskId===focused.task&&input.dataset.taskCharacter===focused.character);if(replacement)replacement.focus({preventScroll:true});}
     updateScrollButtons();
@@ -314,7 +336,7 @@
       const index=prefix?1:2;const metric=metricFor(char,index);
       return `<p>${metric.slots.map(slot=>`第${slot.index}档：${slot.unlocked?slot.level===null?'层数待采集':activityLevelText(slot.level,index):`未解锁（差${slot.remaining}次）`}`).join(' / ')}</p>`+(runs?.length?`<div class="run-list">${metric.sorted.map((level,rank)=>`<span class="run-chip" title="排序第${rank+1}次">${activityLevelText(level,index)}</span>`).join('')}</div>`:runs===null?'<p>逐次明细未取得，不当作零次；已知档位按游戏返回显示。</p>':'<p>本周尚无完成记录。</p>');
     }
-    $('#detail-content').innerHTML = `<div class="dialog-heading"><div class="detail-person ${char.color}"><span class="avatar">${escape(char.mark)}</span><div><h2 id="detail-title">${escape(char.name)}</h2><p>${escape(alias(char.account))} / ${escape(demo.accounts.find(account=>account.id===char.account)?.code||'子战网')} · ${escape(char.realm)}</p></div></div><button class="icon-button" data-close="detail-dialog" aria-label="关闭角色详情">${icons('close')}</button></div><div class="detail-body"><div class="detail-status">${stateLabel(char)}<span>${escape(char.updated)}</span></div><section class="detail-section"><h3>${icons('swords')}团本首领进度</h3><small>${localMode?'游戏返回的团本锁定（可能含旧团本）':'演示团本 · 8 名首领'}</small>${raid}<p>低保计入：${char.counts ? char.counts[0]===null?'待采集':`${char.counts[0]} 名首领` : '待同步'}。各难度击杀不简单相加。</p></section><section class="detail-section"><h3>${icons('key')}大秘境完成记录</h3>${runDetails(char.runs,'+')}<small>${localMode?'按层数降序；档位采用游戏返回值':'按层数从高到低排列 · 全部为演示记录'}</small></section><section class="detail-section"><h3>${icons('mountain')}世界活动低保记录</h3>${runDetails(char.delves,'')}</section><section class="detail-section"><h3>${icons('vault')}个人周目标</h3><p>只判断你在意的项目，不要求每个角色刷满。</p><form id="goal-form" class="goal-form" data-character="${char.id}">${demo.activities.map((activity,index) => `<label>${activity.name}<select name="goal-${index}" aria-label="${activity.name}个人目标">${[0,1,2,3].map(tier => `<option value="${tier}" ${goals[index] === tier ? 'selected' : ''} ${tier>0&&!activityFor(char,index).thresholds[tier-1]?'disabled':''}>${tier ? `第 ${tier} 档 · ${activityFor(char,index).thresholds[tier-1]??'待采集'}${activity.unit}` : '不设目标'}</option>`).join('')}</select></label>`).join('')}<button class="primary-button" type="submit">保存个人目标</button></form><p>${localMode?'个人目标保存在本机；档位阈值由游戏提供。':'目标只保存在当前浏览器；阈值仅用于界面演示。'}</p></section></div>`;
+    $('#detail-content').innerHTML = `<div class="dialog-heading"><div class="detail-person ${char.color}"><span class="avatar">${escape(char.mark)}</span><div><h2 id="detail-title">${escape(char.name)}</h2><p>${escape(alias(char.account))} / ${escape(demo.accounts.find(account=>account.id===char.account)?.code||'子战网')} · ${escape(char.realm)}</p></div></div><button class="icon-button" data-close="detail-dialog" aria-label="关闭角色详情">${icons('close')}</button></div><div class="detail-body"><div class="detail-status">${stateLabel(char)}<span>${escape(char.updated)}</span></div>${chestBadge(char,true)}<section class="detail-section"><h3>${icons('swords')}团本首领进度</h3><small>${localMode?'游戏返回的团本锁定（可能含旧团本）':'演示团本 · 8 名首领'}</small>${raid}<p>低保计入：${char.counts ? char.counts[0]===null?'待采集':`${char.counts[0]} 名首领` : '待同步'}。各难度击杀不简单相加。</p></section><section class="detail-section"><h3>${icons('key')}大秘境完成记录</h3>${runDetails(char.runs,'+')}<small>${localMode?'按层数降序；档位采用游戏返回值':'按层数从高到低排列 · 全部为演示记录'}</small></section><section class="detail-section"><h3>${icons('mountain')}世界活动低保记录</h3>${runDetails(char.delves,'')}</section><section class="detail-section"><h3>${icons('vault')}个人周目标</h3><p>只判断你在意的项目，不要求每个角色刷满。</p><form id="goal-form" class="goal-form" data-character="${char.id}">${demo.activities.map((activity,index) => `<label>${activity.name}<select name="goal-${index}" aria-label="${activity.name}个人目标">${[0,1,2,3].map(tier => `<option value="${tier}" ${goals[index] === tier ? 'selected' : ''} ${tier>0&&!activityFor(char,index).thresholds[tier-1]?'disabled':''}>${tier ? `第 ${tier} 档 · ${activityFor(char,index).thresholds[tier-1]??'待采集'}${activity.unit}` : '不设目标'}</option>`).join('')}</select></label>`).join('')}<button class="primary-button" type="submit">保存个人目标</button></form><p>${localMode?'个人目标保存在本机；档位阈值由游戏提供。':'目标只保存在当前浏览器；阈值仅用于界面演示。'}</p></section></div>`;
     const vault=vaultFor(char);
     $('#goal-form').insertAdjacentHTML('afterbegin',`<div class="vault-goal-setting"><label>低保总格数<select name="goal-total" aria-label="低保总格数目标">${Array.from({length:10},(_,target)=>`<option value="${target}" ${vault.target===target?'selected':''}>${target?`合计 ${target} 格`:'不设目标'}</option>`).join('')}</select></label><p>团本、大秘境、世界活动的已解锁格数相加，任意组合均可。</p><p class="vault-goal-progress">${vault.unknown===3?'已解锁格数待确认':`${vault.unknown?'至少':''}已解锁 ${vault.unlocked} 格`}${vault.target?` / 目标 ${vault.target} 格`:''}${vault.pending?' · 部分数据待确认':''}</p></div>`);
     $('#goal-form').previousElementSibling.textContent='默认合计解锁 3 格；下方三类单项目标默认不设，可按需另外设置。';
@@ -435,13 +457,13 @@
     if(state.week==='current'){
       const next=window.WeeklyTracking.reconcile(state,demo.characters);const changed=JSON.stringify([next.hiddenCharacters,next.signatures,next.offers])!==JSON.stringify([state.hiddenCharacters,state.signatures,state.offers]);Object.assign(state,next);if(changed)persist();
     }
-    const fingerprint=JSON.stringify([demo.characters.map(char=>[char.id,char.revision,char.stale,char.sourceState,char.gear?.status,char.updatedAt]),demo.accounts,demo.roots,state.week]);
+    const fingerprint=JSON.stringify([demo.characters.map(char=>[char.id,char.revision,char.stale,char.sourceState,char.gear?.status,char.vaultChest,char.updatedAt]),demo.accounts,demo.roots,state.week]);
     if(fingerprint!==dataFingerprint){dataFingerprint=fingerprint;render();if($('#visibility-dialog').open)renderManagement();}
     updateLiveMeta();
   }
   if(localMode){
     $('#live-source').hidden=false;$('#live-settings').hidden=false;
-    $('.demo-badge').textContent='本地数据 · 自动同步';$('.version').textContent='本地版 v0.2.6';$('.week-picker>span').textContent='按游戏周边界';
+    $('.demo-badge').textContent='本地数据 · 自动同步';$('.version').textContent='本地版 v0.2.7';$('.week-picker>span').textContent='按游戏周边界';
     $('.preview-notice p').textContent='只读取本机采集插件保存的数据，不需要战网账号或密码。首次采集的角色默认关闭，由你选择是否追踪。';
     $('.setup-preview .muted').textContent='首次安装插件后，请完整重启游戏以加载采集插件。';
     $('.setup-preview h3').textContent='采集与同步';
